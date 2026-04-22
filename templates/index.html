@@ -1,0 +1,319 @@
+{% extends "base.html" %}
+
+{% block title %}Nueva Cotización{% endblock %}
+
+{% block content %}
+<div class="hero">
+  <h1 class="hero-title">Cotización <span class="accent">Zona Protegida</span></h1>
+  <p class="hero-subtitle">Complete los datos del cliente para generar una cotización estimada al instante.</p>
+</div>
+
+<form id="form-cotizacion" novalidate>
+
+  <!-- SECCIÓN 1: Ubicación -->
+  <div class="card">
+    <div class="card-header">
+      <span class="section-icon">📍</span>
+      <h2 class="card-title">Ubicación Geográfica</h2>
+    </div>
+    <div class="form-grid cols-3">
+
+      <div class="field">
+        <label for="departamento">Departamento</label>
+        <select id="departamento" name="departamento" required>
+          {% for v in options.departamento %}
+          <option value="{{ v }}">{{ labels.departamentos.get(v|string, 'Departamento ' ~ v) }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="municipio">Municipio</label>
+        <select id="municipio" name="municipio" required>
+          {% for v in options.municipio %}
+          <option value="{{ v }}">{{ labels.municipios.get(v|string, 'Municipio ' ~ v) }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="barrio">Barrio / Zona</label>
+        <select id="barrio" name="barrio" required>
+          {% for v in options.barrio %}
+          <option value="{{ v }}">{{ labels.barrios.get(v|string, 'Zona ' ~ v) }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SECCIÓN 2: Información de Sede -->
+  <div class="card">
+    <div class="card-header">
+      <span class="section-icon">🏢</span>
+      <h2 class="card-title">Información de Sede</h2>
+    </div>
+    <div class="form-grid cols-3">
+
+      <div class="field">
+        <label for="area_sede">Área de la Sede</label>
+        <select id="area_sede" name="area_sede" required>
+          {% for v in options.area_sede %}
+          <option value="{{ v }}">
+            {%- if v == 1 %}Pequeña (&lt;500 m²)
+            {%- elif v == 2 %}Grande (≥500 m²)
+            {%- else %}Área {{ v }}
+            {%- endif %}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="actividad_economica">Actividad Económica</label>
+        <select id="actividad_economica" name="actividad_economica" required>
+          {% for v in options.actividad_economica %}
+          <option value="{{ v }}">{{ labels.actividades_economicas.get(v|string, 'Actividad ' ~ v) }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="categoria_economica">Categoría Económica</label>
+        <select id="categoria_economica" name="categoria_economica" required>
+          {% for v in options.categoria_economica %}
+          <option value="{{ v }}">{{ labels.categorias_economicas.get(v|string, 'Categoría ' ~ v) }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SECCIÓN 3: Personal -->
+  <div class="card">
+    <div class="card-header">
+      <span class="section-icon">👥</span>
+      <h2 class="card-title">Dotación de Personal</h2>
+    </div>
+    <div class="form-grid cols-3">
+
+      <div class="field">
+        <label for="personal_administrativo">Personal Administrativo</label>
+        <input type="number" id="personal_administrativo" name="personal_administrativo" min="0" value="10" required />
+      </div>
+
+      <div class="field">
+        <label for="personal_flotante">Personal Flotante</label>
+        <input type="number" id="personal_flotante" name="personal_flotante" min="0" value="20" required />
+      </div>
+
+      <div class="field">
+        <label for="personal_operativo">Personal Operativo</label>
+        <input type="number" id="personal_operativo" name="personal_operativo" min="0" value="50" required />
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SECCIÓN 4: Operaciones -->
+  <div class="card">
+    <div class="card-header">
+      <span class="section-icon">⚙️</span>
+      <h2 class="card-title">Condiciones Operativas</h2>
+    </div>
+    <div class="form-grid cols-2">
+
+      <div class="field">
+        <label for="turnos">Número de Turnos</label>
+        <select id="turnos" name="turnos" required>
+          {% for v in options.turnos %}
+          <option value="{{ v }}">
+            {%- if v == 0 %}Sin turnos definidos
+            {%- elif v == 1 %}1 turno
+            {%- elif v == 2 %}2 turnos
+            {%- elif v == 3 %}3 turnos
+            {%- else %}{{ v }} turnos
+            {%- endif %}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="nivel_riesgo_arl">Nivel de Riesgo ARL</label>
+        <select id="nivel_riesgo_arl" name="nivel_riesgo_arl" required>
+          {% for v in options.nivel_riesgo_arl %}
+          <option value="{{ v }}">
+            {%- if v == 0 %}Nivel 0 — Sin riesgo
+            {%- elif v == 1 %}Nivel I — Riesgo mínimo
+            {%- elif v == 2 %}Nivel II — Riesgo bajo
+            {%- elif v == 3 %}Nivel III — Riesgo medio
+            {%- elif v == 4 %}Nivel IV — Riesgo alto
+            {%- elif v == 5 %}Nivel V — Riesgo máximo
+            {%- else %}Nivel {{ v }}
+            {%- endif %}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="pct_cumplimiento_sst">% Cumplimiento SST <span class="label-hint">(0 – 100)</span></label>
+        <input type="number" id="pct_cumplimiento_sst" name="pct_cumplimiento_sst" min="0" max="100" step="0.1" value="80" required />
+      </div>
+
+      <div class="field">
+        <label for="tiene_brigada">¿Tiene Brigada de Emergencias?</label>
+        <select id="tiene_brigada" name="tiene_brigada" required>
+          {% for v in options.tiene_brigada %}
+          <option value="{{ v }}">
+            {%- if v == 1 %}Sí
+            {%- elif v == 2 %}No
+            {%- else %}Opción {{ v }}
+            {%- endif %}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SECCIÓN 5: Estructura de Cotización -->
+  <div class="card">
+    <div class="card-header">
+      <span class="section-icon">📄</span>
+      <h2 class="card-title">Estructura de Cotización</h2>
+    </div>
+    <div class="form-grid cols-2">
+
+      <div class="field">
+        <label for="tipo_cotizacion">Tipo de Cotización</label>
+        <select id="tipo_cotizacion" name="tipo_cotizacion" required>
+          {% for v in options.tipo_cotizacion %}
+          <option value="{{ v }}">Tipo {{ v }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="tiene_sedes">¿Tiene Múltiples Sedes?</label>
+        <select id="tiene_sedes" name="tiene_sedes" required>
+          {% for v in options.tiene_sedes %}
+          <option value="{{ v }}">
+            {%- if v == 1 %}Sí — Múltiples sedes
+            {%- elif v == 2 %}No — Sede única
+            {%- else %}Opción {{ v }}
+            {%- endif %}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="num_sedes">Total de Sedes</label>
+        <input type="number" id="num_sedes" name="num_sedes" min="1" value="1" required />
+      </div>
+
+      <div class="field">
+        <label for="numero_sede">Número de esta Sede</label>
+        <input type="number" id="numero_sede" name="numero_sede" min="1" value="1" required />
+      </div>
+
+    </div>
+  </div>
+
+  <div class="submit-wrap">
+    <button type="submit" class="btn-submit" id="btn-submit">
+      <span id="btn-text">Calcular Cotización</span>
+      <span id="btn-spinner" class="spinner hidden"></span>
+    </button>
+  </div>
+
+</form>
+
+<!-- RESULTADO -->
+<div id="resultado" class="result-section hidden"></div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Selects con búsqueda para campos con muchas opciones
+  ['barrio', 'categoria_economica'].forEach(id => {
+    new TomSelect('#' + id, {
+      maxOptions: null,
+      placeholder: 'Buscar...',
+      allowEmptyOption: false,
+    });
+  });
+
+  const form = document.getElementById('form-cotizacion');
+  const resultado = document.getElementById('resultado');
+  const btnSubmit = document.getElementById('btn-submit');
+  const btnText = document.getElementById('btn-text');
+  const btnSpinner = document.getElementById('btn-spinner');
+
+  const INT_FIELDS = [
+    'departamento', 'municipio', 'barrio', 'area_sede',
+    'actividad_economica', 'categoria_economica',
+    'personal_administrativo', 'personal_flotante', 'personal_operativo',
+    'turnos', 'nivel_riesgo_arl',
+    'tiene_brigada', 'tipo_cotizacion', 'tiene_sedes',
+    'num_sedes', 'numero_sede',
+  ];
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const fd = new FormData(form);
+    const payload = {};
+    INT_FIELDS.forEach(f => payload[f] = parseInt(fd.get(f), 10));
+    payload['pct_cumplimiento_sst'] = parseFloat(fd.get('pct_cumplimiento_sst'));
+
+    btnText.textContent = 'Calculando...';
+    btnSpinner.classList.remove('hidden');
+    btnSubmit.disabled = true;
+    resultado.className = 'result-section hidden';
+
+    try {
+      const res = await fetch('/api/cotizar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.detail || 'Error desconocido');
+      }
+
+      const data = await res.json();
+      resultado.innerHTML = `
+        <div class="result-card">
+          <p class="result-label">Valor Cotizado Estimado</p>
+          <p class="result-value">${data.valor_formateado}</p>
+          <p class="result-note">Estimación generada por el modelo de Machine Learning · Solo orientativa</p>
+        </div>
+      `;
+      resultado.className = 'result-section';
+      resultado.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    } catch (err) {
+      resultado.innerHTML = `
+        <div class="error-card">
+          <p class="error-label">Error al procesar la cotización</p>
+          <p class="error-detail">${err.message}</p>
+        </div>
+      `;
+      resultado.className = 'result-section';
+    } finally {
+      btnText.textContent = 'Calcular Cotización';
+      btnSpinner.classList.add('hidden');
+      btnSubmit.disabled = false;
+    }
+  });
+</script>
+{% endblock %}
